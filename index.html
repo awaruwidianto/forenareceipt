@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORENA CLINIC - Client Tool</title>
+    <!-- Document generation and client-side Excel reading engines -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #fdfbfb;
+            --primary-rose: #d4a3b3;
+            --primary-dark: #b88295;
+            --text-dark: #333333;
+            --box-bg: #ffffff;
+            --discount-color: #ff6b8b;
+            --pastel-green: #eaf6ec;
+            --pastel-green-border: #a3d9b1;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-image: linear-gradient(120deg, #fdfbfb 0%, #f4ecef 100%);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .top-banner {
+            align-self: flex-start;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto 15px auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #update-date-display {
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .banner-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            max-width: 1100px;
+            width: 100%;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #888;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            color: var(--primary-rose);
+            border-bottom: 3px solid var(--primary-rose);
+        }
+
+        .controls {
+            flex: 1;
+            background: var(--box-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(212, 163, 179, 0.15);
+            min-width: 320px;
+        }
+
+        .input-group { margin-bottom: 18px; }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Pink Accent Editor Style Badge */
+        .editor-highlight {
+            color: #b88295 !important;
+            font-weight: 600;
+            background-color: #fdf2f4;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px !important;
+            border: 1px solid #f9dae2;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            transition: background-color 0.25s, border-color 0.25s;
+        }
+
+        select:focus, input:focus { border-color: var(--primary-rose); background-color: #fff;}
+
+        /* Interactive Modified Green Pastel Highlighting Class */
+        .is-customized-input {
+            background-color: var(--pastel-green) !important;
+            border-color: var(--pastel-green-border) !important;
+        }
+
+        .price-qty-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background-color: var(--primary-rose);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover { background-color: var(--primary-dark); transform: translateY(-2px); }
+        .btn-clear { background-color: #f0f0f0; color: #666; }
+        .btn-clear:hover { background-color: #e0e0e0; }
+        .btn-pdf { background-color: #a3b1d4; }
+        .btn-pdf:hover { background-color: #8a9ac4; }
+        
+        .btn-banner-action { 
+            padding: 8px 14px; 
+            font-size: 11px; 
+            width: auto; 
+            margin: 0;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            transition: background-color 0.2s;
+        }
+        .btn-online-sync { background-color: #81c784; }
+        .btn-online-sync:hover { background-color: #4caf50; }
+        .btn-manual-upload { background-color: #4fc3f7; }
+        .btn-manual-upload:hover { background-color: #03a9f4; }
+
+        .action-buttons { display: flex; gap: 10px; margin-top: 25px; flex-wrap: wrap; }
+        .action-buttons button { flex: 1; min-width: 120px; }
+
+        .receipt-container {
+            flex: 1.2;
+            min-width: 350px;
+        }
+
+        #quote-canvas {
+            background: var(--box-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .receipt-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--text-dark);
+            margin: 0;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+
+        .receipt-header h1 span { color: var(--primary-rose); }
+        
+        .doc-type {
+            font-weight: 600;
+            color: var(--primary-rose);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .receipt-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #777;
+            margin-top: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .item-details { flex: 2; padding-right: 15px; line-height: 1.4; }
+        .item-name { font-weight: 500; }
+        .item-discount-note { font-size: 12px; color: var(--discount-color); margin-top: 4px; }
+        
+        .item-qty { flex: 0.5; text-align: center; color: #888; }
+        .item-price { flex: 1; text-align: right; font-weight: 500; }
+        .item-remove {
+            flex: 0 0 32px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+        }
+        .btn-remove-item {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            background-color: #f4d6de;
+            color: #b88295;
+            font-size: 15px;
+            line-height: 24px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+        .btn-remove-item:hover {
+            background-color: #e9b7c5;
+            color: #fff;
+            transform: none;
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 20px;
+            border-top: 2px solid var(--primary-rose);
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .disclaimer {
+            margin-top: 30px;
+            background-color: #fdf8f9;
+            padding: 15px 20px;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: center;
+            color: #777;
+            border-left: 3px solid var(--primary-rose);
+            font-style: italic;
+        }
+
+        .database-inspector-box {
+            max-width: 1100px;
+            width: 100%;
+            margin: 40px auto 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        }
+
+        .inspector-title-row {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .inspector-table-container {
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 12px;
+            display: none;
+        }
+
+        .inspector-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .inspector-table th, .inspector-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .inspector-table th { background: #fafafa; font-weight: 600; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="top-banner">
+    <div id="update-date-display">수가표 Status: June 24, 2026 Pre-loaded Baseline Active</div>
+    <div class="banner-buttons">
+        <button class="btn-banner-action btn-online-sync" onclick="syncOnlineDataStream()">🌐 Sync Online (Live)</button>
+        <button class="btn-banner-action btn-manual-upload" onclick="openFileSelectionWindow()">📁 Upload File (Manual)</button>
+    </div>
+</div>
+
+<input type="file" id="xlsx-uploader-node" accept=".xlsx, .xls, .csv" onchange="processSelectedXlsx(event)" style="display: none;">
+
+<div class="container">
+    <div class="controls">
+        <div class="tab-container">
+            <div class="tab active" onclick="switchTab('quote')" id="tab-quote">Quotation</div>
+            <div class="tab" onclick="switchTab('receipt')" id="tab-receipt">Receipt</div>
+        </div>
+
+        <div class="input-group">
+            <label>Customer Name</label>
+            <input type="text" id="customer-name" placeholder="Enter name (optional)" onkeyup="updateName()">
+        </div>
+        
+        <div class="input-group">
+            <label>1. Select Category</label>
+            <select id="category-select" onchange="loadTreatments()"></select>
+        </div>
+
+        <div class="input-group">
+            <label>2. Select Treatment</label>
+            <select id="treatment-select" onchange="updateInputs()"></select>
+        </div>
+
+        <div class="input-group">
+            <label class="editor-highlight">3. Edit Treatment Name / Add Details</label>
+            <input type="text" id="manual-name" placeholder="e.g. Wrinkle Botox (Includes numb cream)" oninput="evaluateFieldHighlights()">
+        </div>
+
+        <div class="price-qty-row">
+            <div class="input-group" style="flex: 2;">
+                <label class="editor-highlight">4. Edit Base Price (KRW)</label>
+                <input type="number" id="manual-price" value="0" oninput="evaluateFieldHighlights()">
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label>Qty</label>
+                <input type="number" id="treatment-qty" value="1" min="1">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>5. Apply Extra Discount Per Unit (KRW) - Optional</label>
+            <input type="number" id="item-discount" value="0" placeholder="e.g. 5000" oninput="evaluateFieldHighlights()">
+        </div>
+
+        <button onclick="addItem()">✦ Add Item</button>
+        <button class="btn-clear" onclick="clearQuote()">Remove All Items</button>
+
+        <div class="action-buttons">
+            <button onclick="copyText()">📋 Copy Text</button>
+            <button onclick="downloadPNG()">🖼️ Save PNG</button>
+            <button class="btn-pdf" onclick="downloadPDF()">📄 Save PDF (A4)</button>
+        </div>
+    </div>
+
+    <div class="receipt-container">
+        <div id="quote-canvas">
+            <div class="receipt-header">
+                <h1>FORENA <span>CLINIC</span></h1>
+                <div class="doc-type" id="display-type">Estimated Quotation</div>
+            </div>
+
+            <div class="receipt-meta">
+                <div><strong>Client:</strong> <span id="display-name">Guest</span></div>
+                <div id="current-date"></div>
+            </div>
+
+            <div id="receipt-items" style="min-height: 100px;"></div>
+
+            <div class="receipt-total">
+                <span>Final Amount:</span>
+                <span id="receipt-total-price">₩0</span>
+            </div>
+
+            <div class="disclaimer" id="display-disclaimer">
+                *Please note: Final pricing may vary based on your personalized in-clinic consultation. Online estimates are strictly for reference.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="database-inspector-box">
+    <div class="inspector-title-row" onclick="toggleInspectorDisplay()">
+        <span>📄 Active Embedded 수가표 View Engine</span>
+        <span id="inspector-arrow-indicator">▼</span>
+    </div>
+    <div class="inspector-table-container" id="inspector-table-wrapper">
+        <table class="inspector-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Treatment Name (Merged with Vol/Option)</th>
+                    <th>Price (KRW)</th>
+                </tr>
+            </thead>
+            <tbody id="inspector-rows-hook"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_LIVE_SYNC_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwUbganGFYG_uGPSStDrZw3xPbRc0trKNOxJ5yOyqs9d5qqJnE7S1Nk23VIrOv4K9KRziEF3PU_cWg/pub?gid=2088307538&single=true&output=csv";
+
+    // Master preloaded baseline dictionary extracted directly from '수가표_260624.xlsx'
+    const masterPreloadedDatabase = {"Botox": [{"name": "Wrinkle Botox [1 Area] [Liztox/Wondertox]", "price": 20900}, {"name": "Wrinkle Botox [1 Area] [ReNTOX]", "price": 27500}, {"name": "Wrinkle Botox [1 Area] [Xeomin]", "price": 53900}, {"name": "Wrinkle Botox [1 Area] [Allergan]", "price": 75900}, {"name": "Wrinkle Botox [1 Area] [Dysport]", "price": 75900}, {"name": "Power Wrinkle Botox [1 Area] [Liztox/Wondertox]", "price": 31900}, {"name": "Power Wrinkle Botox [1 Area] [ReNTOX]", "price": 42900}, {"name": "Power Wrinkle Botox [1 Area] [Xeomin]", "price": 86900}, {"name": "Power Wrinkle Botox [1 Area] [Allergan]", "price": 119900}, {"name": "Power Wrinkle Botox [1 Area] [Dysport]", "price": 119900}, {"name": "Wrinkle Botox [3 Areas] [Liztox/Wondertox]", "price": 58300}, {"name": "Wrinkle Botox [3 Areas] [ReNTOX]", "price": 77000}, {"name": "Wrinkle Botox [3 Areas] [Xeomin]", "price": 161700}, {"name": "Wrinkle Botox [3 Areas] [Allergan]", "price": 218900}, {"name": "Wrinkle Botox [3 Areas] [Dysport]", "price": 218900}, {"name": "Power Wrinkle Botox [3 Areas] [Liztox/Wondertox]", "price": 86900}, {"name": "Power Wrinkle Botox [3 Areas] [ReNTOX]", "price": 121000}, {"name": "Power Wrinkle Botox [3 Areas] [Xeomin]", "price": 242000}, {"name": "Power Wrinkle Botox [3 Areas] [Allergan]", "price": 328900}, {"name": "Power Wrinkle Botox [3 Areas] [Dysport]", "price": 328900}, {"name": "Dermotoxin [2cc] [Liztox/Wondertox]", "price": 108900}, {"name": "Dermotoxin [2cc] [ReNTOX]", "price": 174900}, {"name": "Dermotoxin [2cc] [Xeomin]", "price": 218900}, {"name": "Dermotoxin [2cc] [Allergan]", "price": 328900}, {"name": "Dermotoxin [2cc] [Dysport]", "price": 328900}, {"name": "Lifting Dermotoxin [6cc] [Liztox/Wondertox]", "price": 295900}, {"name": "Lifting Dermotoxin [6cc] [ReNTOX]", "price": 493900}, {"name": "Lifting Dermotoxin [6cc] [Xeomin]", "price": 614900}, {"name": "Lifting Dermotoxin [6cc] [Allergan]", "price": 944900}, {"name": "Lifting Dermotoxin [6cc] [Dysport]", "price": 944900}, {"name": "Masseter Botox [50 Units] [Liztox/Wondertox]", "price": 53900}, {"name": "Masseter Botox [50 Units] [ReNTOX]", "price": 75900}, {"name": "Masseter Botox [50 Units] [Xeomin]", "price": 108900}, {"name": "Masseter Botox [50 Units] [Allergan]", "price": 218900}, {"name": "Masseter Botox [50 Units] [Dysport]", "price": 218900}, {"name": "Salivary Glands | Temples | Cheekbones [50 Units] [Liztox/Wondertox]", "price": 88000}, {"name": "Salivary Glands | Temples | Cheekbones [50 Units] [ReNTOX]", "price": 110000}, {"name": "Salivary Glands | Temples | Cheekbones [50 Units] [Xeomin]", "price": 220000}, {"name": "Salivary Glands | Temples | Cheekbones [50 Units] [Allergan]", "price": 275000}, {"name": "Salivary Glands | Temples | Cheekbones [50 Units] [Dysport]", "price": 275000}, {"name": "Gummy Smile / Nasal Flare / Lip Corner [Liztox/Wondertox]", "price": 88000}, {"name": "Gummy Smile / Nasal Flare / Lip Corner [ReNTOX]", "price": 110000}, {"name": "Gummy Smile / Nasal Flare / Lip Corner [Xeomin]", "price": 152900}, {"name": "Gummy Smile / Nasal Flare / Lip Corner [Allergan]", "price": 209000}, {"name": "Gummy Smile / Nasal Flare / Lip Corner [Dysport]", "price": 209000}, {"name": "Hyperhidrosis Botox [50 Units] [Liztox/Wondertox]", "price": 86900}, {"name": "Hyperhidrosis Botox [50 Units] [ReNTOX]", "price": 130900}, {"name": "Hyperhidrosis Botox [50 Units] [Xeomin]", "price": 196900}, {"name": "Hyperhidrosis Botox [50 Units] [Allergan]", "price": 319000}, {"name": "Hyperhidrosis Botox [50 Units] [Dysport]", "price": 319000}, {"name": "Body Botox [100 Units] [Liztox/Wondertox]", "price": 75900}, {"name": "Body Botox [100 Units] [ReNTOX]", "price": 119900}, {"name": "Body Botox [100 Units] [Xeomin]", "price": 209000}, {"name": "Body Botox [100 Units] [Allergan]", "price": 385000}, {"name": "Body Botox [100 Units] [Dysport]", "price": 385000}], "Filler": [{"name": "3D Design Korean Filler [Atiere] [1cc]", "price": 198000}, {"name": "3D Design Korean Filler [Atiere] [5cc]", "price": 935000}, {"name": "3D Design Korean Filler [Atiere] [10cc]", "price": 1639000}, {"name": "3D Design Imported Filler [Restylane/Belotero/Juvederm] [1cc]", "price": 495000}, {"name": "3D Design Imported Filler [Restylane/Belotero/Juvederm] [5cc]", "price": 2365000}, {"name": "Lip Design Filler 1cc + Lip Corner Botox [Atiere]", "price": 275000}, {"name": "Lip Design Filler 1cc + Lip Corner Botox [Belotero]", "price": 495000}, {"name": "Lip Design Filler 1cc + Lip Corner Botox [Restylane Refyne]", "price": 605000}, {"name": "Lip Design Filler 1cc + Lip Corner Botox [Juvederm]", "price": 605000}, {"name": "Design Nose Filler 1cc + Nostril Botox [Atiere]", "price": 330000}, {"name": "Design Nose Filler 1cc + Nostril Botox [Restylane]", "price": 539000}, {"name": "Design Nose Filler 1cc + Nostril Botox [Juvederm]", "price": 605000}, {"name": "Design Nose Filler 1cc + Nose Bridge 2 Threads [Atiere]", "price": 495000}, {"name": "Design Nose Filler 1cc + Nose Bridge 2 Threads [Restylane]", "price": 715000}, {"name": "Design Nose Filler 1cc + Nose Bridge 2 Threads [Juvederm]", "price": 770000}, {"name": "Design Eyebrow Filler 1cc + Eyebrow Botox [Atiere]", "price": 330000}, {"name": "Design Eyebrow Filler 1cc + Eyebrow Botox [Restylane/Belotero]", "price": 495000}, {"name": "Design Eyebrow Filler 1cc + Eyebrow Botox [Juvederm]", "price": 550000}, {"name": "Design Neck Wrinkle Filler 1cc [Belotero]", "price": 495000}, {"name": "Design Body Filler [Atiere/Rejuviel] [10cc]", "price": 1320000}, {"name": "Design Body Filler [Atiere/Rejuviel] [100cc]", "price": 2519000}, {"name": "Design Ligament Filler 1cc [Atiere]", "price": 385000}, {"name": "Design Ligament Filler 1cc [Restylane/Belotero/Juvederm]", "price": 605000}, {"name": "Special Area Filler", "price": 880000}, {"name": "Ligament Korean Filler 4cc + Radiesse 1 Syringe", "price": 2530000}, {"name": "Ligament Korean Filler 4cc + Radiesse 1 Syringe + Allergan Skin Botox 1cc", "price": 3520000}, {"name": "Ligament Korean Filler 4cc + Radiesse 2 Syringe + Allergan Skin Botox 1cc", "price": 4400000}], "Collagen Filler": [{"name": "Ultracol 200 [1 Session] [1cc]", "price": 220000}, {"name": "Ultracol 200 [1 Session] [3cc]", "price": 605000}, {"name": "Ultracol 200 [1 Session] [5cc]", "price": 935000}, {"name": "Juvelook Volume 3D [1 Session / Half Vial]", "price": 385000}, {"name": "Juvelook Volume 3D [1 Session / 1 Vial]", "price": 715000}, {"name": "Juvelook Volume 3D [3 Sessions / Half Vial]", "price": 1045000}, {"name": "Juvelook Volume 3D [3 Sessions / 1 Vial]", "price": 2090000}, {"name": "Radiesse [1 Syringe]", "price": 1089000}, {"name": "Radiesse [2 Syringe]", "price": 1969000}, {"name": "Radiesse [3 Syringe]", "price": 2739000}, {"name": "Ellansé M [1cc]", "price": 990000}, {"name": "Ellansé M [Under-Eye 1cc]", "price": 759000}, {"name": "Sculptra [1 Vial] [1 Session]", "price": 1089000}, {"name": "Sculptra [1 Vial] [3 Sessions]", "price": 2629000}], "Thread Lift": [{"name": "Ultra V [50 Threads]", "price": 198000}, {"name": "Jamber Thread Lifting [2 Threads]", "price": 198000}, {"name": "Jamber Thread Lifting [4 Threads]", "price": 330000}, {"name": "Mint Thread Lifting [4 Threads]", "price": 352000}, {"name": "Mint Thread Lifting [8 Threads]", "price": 649000}, {"name": "Mint Thread Lifting [12 Threads]", "price": 869000}, {"name": "Mint Thread Lifting [16 Threads]", "price": 1089000}, {"name": "1:1 Design Unlimited Mint Thread Lifting [Unlimited]", "price": 1419000}, {"name": "Super Hiko (Y-Ko) [2 Threads]", "price": 209000}, {"name": "Super Hiko (Y-Ko) [6 Threads]", "price": 539000}], "Stem Cell": [{"name": "Face / Scalp [MTS or Injection] [3cc]", "price": 1089000}, {"name": "Face / Scalp [MTS or Injection] [6cc]", "price": 1969000}, {"name": "Face / Scalp [MTS or Injection] [6cc]", "price": 5489000}, {"name": "Face / Scalp [MTS or Injection] [9cc]", "price": 2739000}, {"name": "Face / Scalp [MTS or Injection] [9cc]", "price": 7359000}, {"name": "IV Drip [3cc]", "price": 979000}, {"name": "IV Drip [6cc]", "price": 1749000}, {"name": "IV Drip [6cc]", "price": 4389000}], "Premium Lifting": [{"name": "Ultherapy Prime 100 Shots [1 Session]", "price": 539000}, {"name": "Ultherapy Prime 300 Shots [1 Session]", "price": 1529000}, {"name": "Ultherapy Prime 600 Shots [1 Session]", "price": 2849000}, {"name": "Thermage FLX 600 Shots [1 Session]", "price": 2420000}, {"name": "Thermage FLX 900 Shots [1 Session]", "price": 3190000}, {"name": "Eye Thermage FLX 225 Shots [1 Session]", "price": 1089000}, {"name": "Eye Thermage FLX 450 Shots [1 Session]", "price": 1969000}, {"name": "Thermage FLX 600 Shots + ONDA 120kJ [1 Session]", "price": 3289000}, {"name": "Thermage FLX 900 Shots + ONDA 60kJ [1 Session]", "price": 3729000}, {"name": "Thermage FLX 900 Shots + ONDA 100kJ [1 Session]", "price": 3949000}, {"name": "ONDA 40,000J [1 Session]", "price": 649000}, {"name": "ONDA 40,000J [3 Sessions]", "price": 1848000}, {"name": "ONDA 60,000J [1 Session]", "price": 759000}, {"name": "ONDA 60,000J [3 Sessions]", "price": 2189000}, {"name": "ONDA 80,000J [1 Session]", "price": 968000}, {"name": "ONDA 80,000J [3 Sessions]", "price": 2585000}, {"name": "ONDA 100,000J [1 Session]", "price": 1089000}, {"name": "ONDA 100,000J [3 Sessions]", "price": 2860000}, {"name": "ONDA 200,000J [1 Session]", "price": 1749000}, {"name": "ONDA 500,000J [1 Session]", "price": 3729000}, {"name": "ONDA 1,000,000J [1 Session]", "price": 6919000}], "Ultherapy Prime Packages": [{"name": "Ultherapy Prime 300 Shots + InMode Single Mode", "price": 1639000}, {"name": "Ultherapy Prime 300 Shots + ONDA 60,000J", "price": 1969000}, {"name": "Ultherapy Prime 500 Shots + ONDA 140,000J", "price": 3839000}, {"name": "Ultherapy Prime 600 Shots + ONDA 100,000J", "price": 3839000}, {"name": "Ultherapy Prime 300 Shots + Thermage FLX 600 Shots", "price": 3839000}, {"name": "Ultherapy Prime 300 Shots + Thermage FLX 900 Shots", "price": 4389000}, {"name": "Ultherapy Prime 600 Shots + Thermage FLX 600 Shots", "price": 5159000}, {"name": "Ultherapy Prime 600 Shots + Thermage FLX 900 Shots", "price": 5559000}, {"name": "Ultherapy Prime 300 Shots + Thermage FLX 600 Shots + ONDA 80,000J", "price": 4389000}, {"name": "Ultherapy Prime 300 Shots + Thermage FLX 900 Shots + ONDA 100,000J", "price": 4939000}], "Lifting": [{"name": "InMode Forma or FX (Whole Face) [1 Session]", "price": 218000}, {"name": "InMode Forma or FX (Whole Face) [3 Sessions]", "price": 548900}, {"name": "InMode Forma + FX (Whole Face) [1 Session]", "price": 383900}, {"name": "InMode Forma + FX (Whole Face) [3 Sessions]", "price": 988900}, {"name": "FX (1 Area) [1 Session]", "price": 108900}, {"name": "Shurink Universe Ultra 300 Shots [1 Session]", "price": 209000}, {"name": "Shurink Universe Ultra 300 Shots [3 Sessions]", "price": 539000}, {"name": "Shurink Universe Ultra 600 Shots [1 Session]", "price": 396000}, {"name": "Shurink Universe Ultra 600 Shots [3 Sessions]", "price": 1034000}, {"name": "Potenza Diamond 500 Shots [1 Session]", "price": 429000}, {"name": "Potenza Diamond 500 Shots [3 Sessions]", "price": 1089000}, {"name": "Potenza Diamond 500 Shots + DDR 500 Shots [1 Session]", "price": 649000}, {"name": "Shurink 600 Shots + InMode FX (Whole Face)", "price": 495000}, {"name": "Shurink 600 Shots + ONDA 80,000J", "price": 1089000}], "Pigmentation & Tone": [{"name": "VRM 4 Toning [1 Session]", "price": 55000}, {"name": "VRM 4 Toning [5 Sessions]", "price": 220000}, {"name": "VRM 4 Toning [10 Sessions]", "price": 385000}, {"name": "Picosure Toning [1 Session]", "price": 88000}, {"name": "Picosure Toning [5 Sessions]", "price": 385000}, {"name": "Picosure Toning [10 Sessions]", "price": 660000}, {"name": "Zoom Pass Whole Face [1 Session]", "price": 198000}, {"name": "Picosure Toning + Excel V [3 Modes] [1 Session]", "price": 275000}, {"name": "Picosure Toning + Excel V [3 Modes] [3 Sessions]", "price": 759000}, {"name": "Picosure Toning + Excel V [3 Modes] [5 Sessions]", "price": 1210000}, {"name": "Excel V Laser [3 Modes] [1 Session]", "price": 220000}, {"name": "Excel V Laser [3 Modes] [3 Sessions]", "price": 605000}, {"name": "Excel V Laser [3 Modes] [5 Sessions]", "price": 935000}, {"name": "GentleMax Genesis Laser [1 Session]", "price": 99000}, {"name": "GentleMax Genesis Laser [5 Sessions]", "price": 440000}, {"name": "GentleMax Genesis Laser [10 Sessions]", "price": 825000}, {"name": "Triple Toning [Picosure+Excel V+Gentlemax Genesis] [1 Session]", "price": 385000}, {"name": "Body Toning Laser [1 Area]", "price": 55000}, {"name": "Body Toning Laser [3 Areas]", "price": 132000}, {"name": "Picosure Body Toning [1 Area]", "price": 88000}, {"name": "Picosure Body Toning [3 Areas]", "price": 242000}, {"name": "Aladdin Peel Full Face [1 Session]", "price": 121000}, {"name": "Aladdin Peel Full Face [3 Sessions]", "price": 330000}, {"name": "Body Aladdin Peel (Extraction Excluded) [1 Session]", "price": 143000}, {"name": "Body Aladdin Peel (Extraction Excluded) [3 Sessions]", "price": 396000}], "Acne & Pores": [{"name": "TheraClear Laser [1 Session]", "price": 99000}, {"name": "TheraClear Laser [3 Sessions]", "price": 275000}, {"name": "Potenza + Pore Tip [1 Session]", "price": 275000}, {"name": "Potenza + Pore Tip [3 Sessions]", "price": 770000}, {"name": "Potenza + Pore Tip [5 Sessions]", "price": 1210000}, {"name": "Potenza Pumping Tip (Add-On) [1 Session]", "price": 42900}, {"name": "Potenza + Agnes Mode Tip [10 Spots]", "price": 132000}, {"name": "Potenza + Agnes Mode Tip [20 Spots]", "price": 209000}, {"name": "Potenza + Agnes Mode Tip [30 Spots]", "price": 286000}, {"name": "Potenza + Agnes Mode Tip [40 Spots]", "price": 341000}, {"name": "Gold PTT + Genesis Laser [1 Session]", "price": 242000}, {"name": "Pico Fractional [Butterfly Zone] + Soothing Mummy Pack [1 Session]", "price": 121000}, {"name": "Pico Fractional [Whole Face] + Soothing Mummy Pack [1 Session]", "price": 176000}, {"name": "Pico Fractional [Whole Face] + Soothing Mummy Pack [3 Sessions]", "price": 330000}, {"name": "Subcision (Business Card Size) + PDRN 1cc [1 Session]", "price": 198000}, {"name": "Subcision Mid/Lower Face + PDRN 4cc [1 Session]", "price": 759000}, {"name": "Subcision Full Face + PDRN 6cc (Including Forehead) [1 Session]", "price": 979000}, {"name": "Inflammation Injection [1 Area (Spot)]", "price": 7700}, {"name": "Inflammation Injection [Whole Face]", "price": 38500}], "Skin Booster": [{"name": "Eye Rejuran 1cc [1 Session]", "price": 242000}, {"name": "Eye Rejuran 1cc [3 Sessions]", "price": 660000}, {"name": "Eye Rejuran 2cc [1 Session]", "price": 330000}, {"name": "Rejuran Healer 2cc [1 Session]", "price": 330000}, {"name": "Rejuran Healer 2cc [3 Sessions]", "price": 880000}, {"name": "Rejuran Healer 4cc [1 Session]", "price": 550000}, {"name": "Rejuran Healer HB 1cc [1 Session]", "price": 231000}, {"name": "Rejuran Healer HB 1cc [3 Sessions]", "price": 660000}, {"name": "Rejuran Healer HB 4cc [1 Session]", "price": 880000}, {"name": "Rejuran Healer S 1cc [1 Session]", "price": 242000}, {"name": "Rejuran Healer S 4cc [1 Session]", "price": 880000}, {"name": "Lip/Hand Rejuran Healer HB 1cc [1 Session]", "price": 275000}, {"name": "Juvelook Skin Booster 2cc [1 Session]", "price": 253000}, {"name": "Juvelook Skin Booster 2cc [3 Sessions]", "price": 605000}, {"name": "Juvelook Skin Booster 4cc [1 Session]", "price": 495000}, {"name": "Juvelook Skin Booster 4cc [3 Sessions]", "price": 1375000}, {"name": "Skinvive 1cc [1 Session]", "price": 385000}, {"name": "Skinvive 3cc [1 Session]", "price": 1045000}, {"name": "HILO WAVE 2cc [1 Session]", "price": 550000}, {"name": "HILO WAVE 4cc [1 Session]", "price": 935000}, {"name": "WiQo Uno + Rejuran 4cc + LED [1 Session]", "price": 660000}, {"name": "Revive 1cc [1 Session]", "price": 649000}, {"name": "Revive 2cc [1 Session]", "price": 880000}, {"name": "Revive 4cc [1 Session]", "price": 1650000}, {"name": "Re2O [1 Syringe (6cc)]", "price": 880000}, {"name": "Re2O [2 Syringes (12cc)]", "price": 1595000}, {"name": "Re2O [3 Syringes (18cc)]", "price": 2178000}, {"name": "Lizne 2cc [1 Session]", "price": 209000}, {"name": "Lizne 2cc [3 Sessions]", "price": 528000}, {"name": "Lizne 4cc [1 Session]", "price": 396000}, {"name": "Lizne 4cc [3 Sessions]", "price": 990000}, {"name": "Salmon Injection 2cc [1 Session]", "price": 110000}, {"name": "Water Glow Injection [Lilied M] 5cc [1 Session]", "price": 198000}, {"name": "Water Glow Injection [Lilied M] 5cc [3 Sessions]", "price": 539000}, {"name": "Water Glow Injection 2cc [1 Session]", "price": 108900}, {"name": "Water Glow Injection 2cc [3 Sessions]", "price": 275000}, {"name": "Flavecell 3cc + MTS [1 Session]", "price": 110000}, {"name": "Flavecell 3cc + MTS [3 Sessions]", "price": 297000}, {"name": "ASCE Exosome + MTS [1 Session]", "price": 275000}, {"name": "ASCE Exosome + MTS [3 Sessions]", "price": 770000}, {"name": "Fillmed NCTF 3cc + MTS [NEW] [1 Session]", "price": 308000}, {"name": "Scalp-Exclusive ExoHealer [1 Vial / 5cc]", "price": 1089000}, {"name": "Scalp-Exclusive ExoHealer [2 Vials / 5cc]", "price": 1969000}, {"name": "MTS Add-On [1 Session]", "price": 33000}, {"name": "ExoHealer 1 Vial + Exosome 5cc + MTS [Package]", "price": 1529000}, {"name": "ExoHealer 2 Vial + Exosome 2.5cc + MTS [Package]", "price": 2189000}], "Hair Removal – Apogee Elite Plus (Female)": [{"name": "Armpit [1x]", "price": 22000}, {"name": "Armpit [5x]", "price": 66000}, {"name": "Armpit + Philtrum [1x]", "price": 33000}, {"name": "Armpit + Philtrum [5x]", "price": 99000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [1x]", "price": 11000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [5x]", "price": 44000}, {"name": "Cheek | Sideburns | Forehead | Hairline | Abdomen [1x]", "price": 44000}, {"name": "Cheek | Sideburns | Forehead | Hairline | Abdomen [5x]", "price": 176000}, {"name": "Whole Face [1x]", "price": 66000}, {"name": "Whole Face [5x]", "price": 286000}, {"name": "Whole Face + Calming Care [1x]", "price": 77000}, {"name": "Whole Face + Calming Care [5x]", "price": 341000}, {"name": "Forearms | Upper Arms [1x]", "price": 44000}, {"name": "Forearms | Upper Arms [5x]", "price": 165000}, {"name": "Whole Arms (Back of Hands + Fingers) [1x]", "price": 77000}, {"name": "Whole Arms (Back of Hands + Fingers) [5x]", "price": 209000}, {"name": "Calf (Includes Knees) [1x]", "price": 44000}, {"name": "Calf (Includes Knees) [5x]", "price": 209000}, {"name": "Thigh [1x]", "price": 77000}, {"name": "Thigh [5x]", "price": 374000}, {"name": "Whole Legs (Instep + Toes) [1x]", "price": 110000}, {"name": "Whole Legs (Instep + Toes) [5x]", "price": 429000}, {"name": "Back of Hand + Fingers | Instep + Toes [1x]", "price": 11000}, {"name": "Back of Hand + Fingers | Instep + Toes [5x]", "price": 44000}, {"name": "Front of the Neck | Nape [1x]", "price": 44000}, {"name": "Front of the Neck | Nape [5x]", "price": 176000}, {"name": "Back (Upper | Lower Select One) [1x]", "price": 55000}, {"name": "Back (Upper | Lower Select One) [5x]", "price": 242000}, {"name": "Chest | Belly [1x]", "price": 88000}, {"name": "Chest | Belly [5x]", "price": 352000}, {"name": "Hips [1x]", "price": 77000}, {"name": "Hips [5x]", "price": 374000}, {"name": "Areola | Anus [1x]", "price": 22000}, {"name": "Areola | Anus [5x]", "price": 88000}, {"name": "Brazilian (Including Anus) [1x]", "price": 99000}, {"name": "Brazilian (Including Anus) [5x]", "price": 429000}, {"name": "Bikini Line [1x]", "price": 88000}, {"name": "Bikini Line [5x]", "price": 352000}, {"name": "Perineum [1x]", "price": 66000}, {"name": "Perineum [5x]", "price": 286000}, {"name": "Special Area | Hypotrichosis [1x]", "price": 22000}, {"name": "Special Area | Hypotrichosis [5x]", "price": 99000}], "Hair Removal – GentleMax Pro Plus (Female)": [{"name": "Armpit [1x]", "price": 33000}, {"name": "Armpit [5x]", "price": 132000}, {"name": "Armpit + Philtrum [1x]", "price": 44000}, {"name": "Armpit + Philtrum [5x]", "price": 165000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [1x]", "price": 33000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [5x]", "price": 132000}, {"name": "Cheek | Sideburns | Forehead | Hairline | Abdominal Hair [1x]", "price": 66000}, {"name": "Cheek | Sideburns | Forehead | Hairline | Abdominal Hair [5x]", "price": 264000}, {"name": "Whole Face [1x]", "price": 132000}, {"name": "Whole Face [5x]", "price": 539000}, {"name": "Whole Face + Calming Care [1x]", "price": 154000}, {"name": "Whole Face + Calming Care [5x]", "price": 649000}, {"name": "Forearms | Upper Arms [1x]", "price": 143000}, {"name": "Forearms | Upper Arms [5x]", "price": 605000}, {"name": "Whole Arm (Back of Hands + Fingers) [1x]", "price": 209000}, {"name": "Whole Arm (Back of Hands + Fingers) [5x]", "price": 836000}, {"name": "Calf (Including Knees) [1x]", "price": 264000}, {"name": "Calf (Including Knees) [5x]", "price": 1089000}, {"name": "Thigh [1x]", "price": 187000}, {"name": "Thigh [5x]", "price": 759000}, {"name": "Whole Leg (Instep + Toes) [1x]", "price": 374000}, {"name": "Whole Leg (Instep + Toes) [5x]", "price": 1529000}, {"name": "Back of Hands + Fingers | Instep + Toes [1x]", "price": 22000}, {"name": "Back of Hands + Fingers | Instep + Toes [5x]", "price": 77000}, {"name": "Front of the Neck | Nape [1x]", "price": 77000}, {"name": "Front of the Neck | Nape [5x]", "price": 319000}, {"name": "Back (Upper | Lower Select One) [1x]", "price": 99000}, {"name": "Back (Upper | Lower Select One) [5x]", "price": 429000}, {"name": "Chest | Belly [1x]", "price": 154000}, {"name": "Chest | Belly [5x]", "price": 649000}, {"name": "Hips [1x]", "price": 187000}, {"name": "Hips [5x]", "price": 759000}, {"name": "Areola | Anus [1x]", "price": 33000}, {"name": "Areola | Anus [5x]", "price": 143000}, {"name": "Brazilian (Including Anus) [1x]", "price": 242000}, {"name": "Brazilian (Including Anus) [5x]", "price": 1045000}, {"name": "Bikini Line [1x]", "price": 154000}, {"name": "Bikini Line [5x]", "price": 649000}, {"name": "Perineum [1x]", "price": 132000}, {"name": "Perineum [5x]", "price": 539000}, {"name": "Special Area | Hypotrichosis [1x]", "price": 33000}, {"name": "Special Area | Hypotrichosis [5x]", "price": 143000}, {"name": "Whole Body [1x]", "price": 1749000}], "Hair Removal – Apogee Elite Plus (Male)": [{"name": "Armpit [1x]", "price": 22000}, {"name": "Armpit [5x]", "price": 88000}, {"name": "Armpit + Philtrum [1x]", "price": 33000}, {"name": "Armpit + Philtrum [5x]", "price": 110000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [1x]", "price": 44000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [5x]", "price": 143000}, {"name": "Cheek | Sideburns | Forehead | Jaw Line [1x]", "price": 55000}, {"name": "Cheek | Sideburns | Forehead | Jaw Line [5x]", "price": 198000}, {"name": "Jaw + Philtrum [1x]", "price": 66000}, {"name": "Jaw + Philtrum [5x]", "price": 275000}, {"name": "Jaw + Philtrum + Jaw Line [1x]", "price": 77000}, {"name": "Jaw + Philtrum + Jaw Line [5x]", "price": 297000}, {"name": "Whole Face [1x]", "price": 88000}, {"name": "Whole Face [5x]", "price": 330000}, {"name": "Whole Face + Calming Care [1x]", "price": 99000}, {"name": "Whole Face + Calming Care [5x]", "price": 429000}, {"name": "Forearms | Upper Arms [1x]", "price": 55000}, {"name": "Forearms | Upper Arms [5x]", "price": 231000}, {"name": "Whole Arm (Back of Hands + Fingers) [1x]", "price": 88000}, {"name": "Whole Arm (Back of Hands + Fingers) [5x]", "price": 330000}, {"name": "Calf (Including Knees) [1x]", "price": 66000}, {"name": "Calf (Including Knees) [5x]", "price": 275000}, {"name": "Thigh [1x]", "price": 44000}, {"name": "Thigh [5x]", "price": 198000}, {"name": "Whole Leg (Instep + Toes) [1x]", "price": 110000}, {"name": "Whole Leg (Instep + Toes) [5x]", "price": 440000}, {"name": "Back of Hands + Fingers | Instep + Toes [1x]", "price": 11000}, {"name": "Back of Hands + Fingers | Instep + Toes [5x]", "price": 44000}, {"name": "Neck | Nape [1x]", "price": 66000}, {"name": "Neck | Nape [5x]", "price": 275000}, {"name": "Hair Line | Abdominal Hair [1x]", "price": 66000}, {"name": "Hair Line | Abdominal Hair [5x]", "price": 275000}, {"name": "Back (Upper | Lower Select One) [1x]", "price": 99000}, {"name": "Back (Upper | Lower Select One) [5x]", "price": 429000}, {"name": "Chest | Belly [1x]", "price": 66000}, {"name": "Chest | Belly [5x]", "price": 275000}, {"name": "Hips [1x]", "price": 77000}, {"name": "Hips [5x]", "price": 374000}, {"name": "Areola | Anus [1x]", "price": 22000}, {"name": "Areola | Anus [5x]", "price": 99000}, {"name": "Special Area | Hypotrichosis [1x]", "price": 22000}, {"name": "Special Area | Hypotrichosis [5x]", "price": 99000}, {"name": "Brazilian (Including Anus) [1x]", "price": 132000}, {"name": "Brazilian (Including Anus) [5x]", "price": 539000}], "Hair Removal – GentleMax Pro Plus (Male)": [{"name": "Armpit [1x]", "price": 33000}, {"name": "Armpit [5x]", "price": 143000}, {"name": "Armpit + Philtrum [1x]", "price": 66000}, {"name": "Armpit + Philtrum [5x]", "price": 264000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [1x]", "price": 44000}, {"name": "Eyebrows | Between Eyebrows | Philtrum | Jaw [5x]", "price": 187000}, {"name": "Cheek | Sideburns | Forehead | Jawline [1x]", "price": 66000}, {"name": "Cheek | Sideburns | Forehead | Jawline [5x]", "price": 264000}, {"name": "Jaw + Philtrum [1x]", "price": 77000}, {"name": "Jaw + Philtrum [5x]", "price": 330000}, {"name": "Jaw + Philtrum + Jaw Line [1x]", "price": 121000}, {"name": "Jaw + Philtrum + Jaw Line [5x]", "price": 506000}, {"name": "Whole Face [1x]", "price": 132000}, {"name": "Whole Face [5x]", "price": 539000}, {"name": "Whole Face + Calming Care [1x]", "price": 154000}, {"name": "Whole Face + Calming Care [5x]", "price": 649000}, {"name": "Forearms | Upper Arms [1x]", "price": 187000}, {"name": "Forearms | Upper Arms [5x]", "price": 748000}, {"name": "Whole Arm (Back of Hands + Fingers) [1x]", "price": 209000}, {"name": "Whole Arm (Back of Hands + Fingers) [5x]", "price": 836000}, {"name": "Calf (Including Knees) [1x]", "price": 308000}, {"name": "Calf (Including Knees) [5x]", "price": 1232000}, {"name": "Thigh [1x]", "price": 220000}, {"name": "Thigh [5x]", "price": 990000}, {"name": "Whole Leg (Instep + Toes) [1x]", "price": 429000}, {"name": "Whole Leg (Instep + Toes) [5x]", "price": 1749000}, {"name": "Back of Hands + Fingers | Instep + Toes [1x]", "price": 22000}, {"name": "Back of Hands + Fingers | Instep + Toes [5x]", "price": 88000}, {"name": "Neck | Nape [1x]", "price": 110000}, {"name": "Neck | Nape [5x]", "price": 495000}, {"name": "Hair Line | Abdominal Hair [1x]", "price": 99000}, {"name": "Hair Line | Abdominal Hair [5x]", "price": 429000}, {"name": "Back (Upper | Lower Select One) [1x]", "price": 187000}, {"name": "Back (Upper | Lower Select One) [5x]", "price": 748000}, {"name": "Chest | Belly [1x]", "price": 187000}, {"name": "Chest | Belly [5x]", "price": 748000}, {"name": "Hips [1x]", "price": 220000}, {"name": "Hips [5x]", "price": 990000}, {"name": "Areola | Anus [1x]", "price": 33000}, {"name": "Areola | Anus [5x]", "price": 143000}, {"name": "Special Area | Hypotrichosis [1x]", "price": 33000}, {"name": "Special Area | Hypotrichosis [5x]", "price": 143000}, {"name": "Brazilian (Including Anus) [1x]", "price": 264000}, {"name": "Brazilian (Including Anus) [5x]", "price": 1089000}, {"name": "Whole Body [1x]", "price": 1969000}], "Tattoo & Mole Removal": [{"name": "Mole Removal [Small]", "price": 33000}, {"name": "Mole Removal [Medium]", "price": 66000}, {"name": "Mole Removal [Big]", "price": 110000}, {"name": "Special Mole Removal", "price": 165000}, {"name": "Tattoo Removal – Eyebrow/Coin Size/Lettering [1 Session]", "price": 110000}, {"name": "Tattoo Removal – Eyebrow/Coin Size/Lettering [3 Sessions]", "price": 275000}, {"name": "Tattoo Removal – Eyebrow/Coin Size/Lettering [5 Sessions]", "price": 440000}, {"name": "Tattoo Removal – Business Card Size (5×10mm) [1 Session]", "price": 165000}, {"name": "Tattoo Removal – Business Card Size (5×10mm) [3 Sessions]", "price": 440000}, {"name": "Tattoo Removal – Business Card Size (5×10mm) [5 Sessions]", "price": 660000}, {"name": "Tattoo Removal – Letter Envelope Size [1 Session]", "price": 550000}, {"name": "Tattoo Removal – Letter Envelope Size [3 Sessions]", "price": 1540000}, {"name": "Tattoo Removal – Letter Envelope Size [5 Sessions]", "price": 2200000}, {"name": "Tattoo Removal – A4 Paper Size [1 Session]", "price": 1100000}, {"name": "Tattoo Removal – A4 Paper Size [3 Sessions]", "price": 3080000}, {"name": "Tattoo Removal – A4 Paper Size [5 Sessions]", "price": 4950000}], "Slimming Injection": [{"name": "Contour Injection (10cc) [1 Session]", "price": 38500}, {"name": "Contour Injection (10cc) [3 Sessions]", "price": 97900}, {"name": "Accu Injection (3cc) [1 Session]", "price": 53900}, {"name": "Accu Injection (3cc) [3 Sessions]", "price": 130900}, {"name": "GPC Injection (10cc) [1 Session]", "price": 53900}, {"name": "GPC Injection (10cc) [3 Sessions]", "price": 130900}, {"name": "Slimfit Injection (9cc) [1 Session]", "price": 75900}, {"name": "Slimfit Injection (9cc) [3 Sessions]", "price": 174900}, {"name": "V-Olet (2cc) [1 Session]", "price": 330000}, {"name": "V-Olet (2cc) [2 Sessions]", "price": 605000}, {"name": "V-Olet (2cc) [3 Sessions]", "price": 880000}, {"name": "V-Olet (4cc) [1 Session]", "price": 605000}, {"name": "V-Olet (4cc) [2 Sessions]", "price": 1100000}, {"name": "V-Olet (4cc) [3 Sessions]", "price": 1595000}, {"name": "Nose Contouring Injection [1 Session]", "price": 99000}, {"name": "Nose Contouring Injection [3 Sessions]", "price": 275000}], "Body & Body Contouring": [{"name": "Zero Injection for Body – Forena Signature (5cc) [1 Session]", "price": 660000}, {"name": "Zero Injection for Body – Forena Signature (10cc) [1 Session]", "price": 1089000}, {"name": "Zero Injection for Body – Forena Signature (20cc) [1 Session]", "price": 1859000}, {"name": "[No Steroids] SS Slimming Injection (200cc) [1 Session]", "price": 275000}, {"name": "Noble Shape (8 pads) [1 Session]", "price": 97900}, {"name": "Body InMode (1 Area) [1 Session]", "price": 165000}, {"name": "Design Body Filler [Atiere/Rejuviel] [10cc]", "price": 1320000}, {"name": "Design Body Filler [Atiere/Rejuviel] [100cc]", "price": 2519000}], "Skincare": [{"name": "Aqua Peel [1 Session]", "price": 75900}, {"name": "Moisture Bomb Package [1 Session]", "price": 75900}, {"name": "Ionto Brightening Treatment [1 Session]", "price": 75900}, {"name": "CryoCell Treatment [1 Session]", "price": 75900}, {"name": "Blackhead Care [1 Session]", "price": 77000}, {"name": "LDM [Basic | Lifting | Redness | Acne] [6 Minutes]", "price": 97900}, {"name": "LDM [Basic | Lifting | Redness | Acne] [12 Minutes]", "price": 121000}, {"name": "Black Peel [1 Session]", "price": 132000}, {"name": "WiQo-Uno + Cryo [1 Session]", "price": 220000}, {"name": "WiQo-Uno + LDM [1 Session]", "price": 275000}, {"name": "MilkPeel [Acne] [1 Session]", "price": 86900}, {"name": "O2Derm Oxygen Therapy [1 Session]", "price": 165000}, {"name": "Watertox [Celebrity Peel] [1 Session]", "price": 108900}, {"name": "LHALA Peel [1 Session]", "price": 97900}, {"name": "Gold Therapy [1 Session]", "price": 165000}, {"name": "Avenan Therapy [1 Session]", "price": 86900}, {"name": "Premium Ionzyme [1 Session]", "price": 86900}, {"name": "Premium Velvet Care [1 Session]", "price": 86900}, {"name": "Premium Velvet Care [3 Sessions]", "price": 330000}, {"name": "Facial Spot Extraction (1 Unit)", "price": 11000}, {"name": "Full Face Extraction", "price": 165000}, {"name": "Body Spot Extraction (1 Unit)", "price": 22000}], "Premium IV Therapy": [{"name": "Forena Signature Cocktail IV Injection (Vit B+C+Glutathione+Cinderella) [1 Session]", "price": 163900}, {"name": "Glutathione (White Jade) Injection – IV Drip / IV Push [1 Session]", "price": 55000}, {"name": "Cinderella Injection – IV Drip [1 Session]", "price": 55000}, {"name": "Vitamin B – IV Drip [1 Session]", "price": 55000}, {"name": "Vitamin C – IV Drip [1 Session]", "price": 55000}, {"name": "Vitamin D – Intramuscular Injection [1 Session]", "price": 55000}, {"name": "Placenta Injection – Subcutaneous/Intramuscular [1 Session]", "price": 55000}], "Premium Package": [{"name": "Radiesse 1 Syringe + Signature Tightening Injection", "price": 1419000}, {"name": "Mint Thread Whole Face + Signature Poretox", "price": 2189000}, {"name": "Signature Triple Toning + Signature Poretox (Xeomin)", "price": 550000}, {"name": "Lip Rejuran Healer HB 1cc", "price": 275000}, {"name": "Radiesse 1 Syringe (Hand/Neck Wrinkles)", "price": 1419000}, {"name": "Stem Cell Injection 3cc", "price": 1419000}, {"name": "ONDA Whole Face + Lhala Peel", "price": 1639000}, {"name": "Ultherapy Prime 300 Shots + ONDA 150,000J + InMode Whole Face (Single) + Skincare", "price": 4279000}, {"name": "Ultherapy Prime 300 Shots + ONDA 200,000J + InMode Whole Face (Dual) + Skincare", "price": 4389000}, {"name": "Thermage FLX 900 Shots + Eye Thermage FLX 450 Shots + ONDA 200,000J + Skincare", "price": 7689000}, {"name": "Thermage FLX 900 Shots + ONDA 140,000J", "price": 5049000}, {"name": "Thermage FLX 900 Shots + Ultherapy Prime 300 Shots + ONDA 200,000J + Skincare", "price": 7689000}, {"name": "Eye Thermage FLX 225 Shots + ONDA 100,000J + Baby Botox (Allergan)", "price": 2739000}, {"name": "Body ONDA 500,000J + Body InMode (8 Areas) + Zero Injection 30cc + Diet IV + Noble Shape", "price": 8789000}, {"name": "Body ONDA 1,000,000J + Body InMode (12 Areas) + Zero Injection 50cc + Diet IV + Noble Shape", "price": 15400000}, {"name": "Body ONDA 2,000,000J + Body InMode (20 Areas) + Zero Injection 100cc + Diet IV + Noble Shape", "price": 26400000}]};
+
+    let clinicData = {};
+    let quoteItems = [];
+    let currentMode = 'quote'; 
+    
+    let currentBaselineName = "";
+    let currentBaselinePrice = 0;
+
+    const krwFormatter = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW', maximumFractionDigits: 0 });
+    document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    window.onload = function() {
+        const locallyStoredDb = localStorage.getItem('forena_unified_db_payload');
+        const locallyStoredDate = localStorage.getItem('forena_unified_db_timestamp');
+
+        if (locallyStoredDb) {
+            try {
+                clinicData = JSON.parse(locallyStoredDb);
+                document.getElementById('update-date-display').innerText = `수가표 Status: ${locallyStoredDate}`;
+            } catch (e) {
+                clinicData = masterPreloadedDatabase;
+            }
+        } else {
+            clinicData = masterPreloadedDatabase;
+        }
+
+        populateCategories();
+        renderTableInspector();
+    };
+
+    // SYSTEM ROUTE 1: Virtual Live Online Sync Module
+    async function syncOnlineDataStream() {
+        const statusDisplay = document.getElementById('update-date-display');
+        statusDisplay.innerText = "Connecting to live stream... ⏳";
+        statusDisplay.style.background = "#fff9c4";
+        statusDisplay.style.color = "#333";
+
+        const cacheBusterUrl = GOOGLE_LIVE_SYNC_URL + "&t=" + new Date().getTime();
+        
+        const connections = [
+            { name: "Direct Connection", url: cacheBusterUrl },
+            { name: "Proxy Alpha", url: "https://corsproxy.io/?" + encodeURIComponent(cacheBusterUrl) },
+            { name: "Proxy Beta", url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(cacheBusterUrl) }
+        ];
+
+        for (let connection of connections) {
+            try {
+                const response = await fetch(connection.url);
+                if (!response.ok) throw new Error("Connection failed");
+                
+                const csvContent = await response.text();
+                
+                if (csvContent.toLowerCase().includes("treatment") || csvContent.split('\n').length > 5) {
+                    processCSVString(csvContent);
+                    
+                    const currentTime = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    const successMessage = `🟢 Online Sync Successful! (${currentTime})`;
+                    
+                    localStorage.setItem('forena_unified_db_payload', JSON.stringify(clinicData));
+                    localStorage.setItem('forena_unified_db_timestamp', successMessage);
+                    
+                    statusDisplay.innerText = successMessage;
+                    statusDisplay.style.background = "#c8e6c9";
+                    statusDisplay.style.color = "#2e7d32";
+                    
+                    populateCategories();
+                    renderTableInspector();
+                    alert("✓ Success! 수가표 synchronized live with Google Sheets.");
+                    return;
+                }
+            } catch (e) {
+                console.warn(`${connection.name} route skipped.`);
+            }
+        }
+
+        const errorMessage = "🔴 Online Sync Failed. Use Manual Upload instead.";
+        statusDisplay.innerText = errorMessage;
+        statusDisplay.style.background = "#ffcdd2";
+        statusDisplay.style.color = "#c62828";
+        alert("⚠️ Connection Blocked: Your browser or local profile network rules blocked the live sync stream. Please use the 'Upload File' button instead!");
+    }
+
+    // SYSTEM ROUTE 2: Hyper-Compatible File Parser Engine
+    function openFileSelectionWindow() {
+        document.getElementById('xlsx-uploader-node').click();
+    }
+
+    function processSelectedXlsx(event) {
+        const targetFile = event.target.files[0];
+        if (!targetFile) return;
+
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+            try {
+                const arrayBufferData = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(arrayBufferData, { type: 'array' });
+                
+                let matrixData;
+                const isCSV = targetFile.name.toLowerCase().endsWith('.csv');
+                
+                if (isCSV) {
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    matrixData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                } else {
+                    let sheetNameMatch = workbook.SheetNames.find(name => name.toLowerCase().trim() === 'flattened_data');
+                    if (!sheetNameMatch) {
+                        alert("⚠️ Target Tab Missing: Could not find a tab layer named 'Flattened_Data' inside this spreadsheet file.");
+                        return;
+                    }
+                    const worksheet = workbook.Sheets[sheetNameMatch];
+                    matrixData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                }
+                
+                parseExcelMatrix(matrixData);
+                
+                const fileUpdateTimestamp = `📁 File Uploaded: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+                
+                localStorage.setItem('forena_unified_db_payload', JSON.stringify(clinicData));
+                localStorage.setItem('forena_unified_db_timestamp', fileUpdateTimestamp);
+                
+                const statusDisplay = document.getElementById('update-date-display');
+                statusDisplay.innerText = fileUpdateTimestamp;
+                statusDisplay.style.background = "#e1f5fe";
+                statusDisplay.style.color = "#0288d1";
+                
+                populateCategories();
+                renderTableInspector();
+                alert("✓ Success! Core pricing updated from file database.");
+            } catch (err) {
+                alert("⚠️ Parsing Failure: The data layout inside this file could not be mapped: " + err.message);
+            }
+        };
+        fileReader.readAsArrayBuffer(targetFile);
+    }
+
+    function processCSVString(csvText) {
+        const lines = csvText.split('\n');
+        const matrix = lines.map(line => splitCSVLine(line));
+        parseExcelMatrix(matrix);
+    }
+
+    function parseExcelMatrix(matrix) {
+        clinicData = {};
+        if (matrix.length <= 1) return;
+
+        let headerRowIdx = -1;
+        for(let i = 0; i < Math.min(15, matrix.length); i++) {
+            let rowCells = matrix[i].map(c => String(c).toLowerCase());
+            if(rowCells.some(c => c.includes('category')) && rowCells.some(c => c.includes('treatment')) && rowCells.some(c => c.includes('price'))) {
+                headerRowIdx = i;
+                break;
+            }
+        }
+
+        if (headerRowIdx === -1) headerRowIdx = 0; 
+
+        const headers = matrix[headerRowIdx].map(h => String(h).toLowerCase().trim());
+        
+        let catIdx = headers.findIndex(h => h.includes('category'));
+        let treatIdx = headers.findIndex(h => h.includes('treatment'));
+        let optIdx = headers.findIndex(h => h.includes('option') || h.includes('volume'));
+        let discPriceIdx = headers.findIndex(h => h.includes('discount'));
+        let regPriceIdx = headers.findIndex(h => h.includes('regular'));
+        
+        if (catIdx === -1) catIdx = 0; 
+        if (treatIdx === -1) treatIdx = 1; 
+        if (optIdx === -1) optIdx = 2;
+        if (regPriceIdx === -1) regPriceIdx = 4;
+        if (discPriceIdx === -1) discPriceIdx = 5; 
+
+        let lastCategory = "Uncategorized";
+        let lastTreatment = "Unnamed Treatment";
+
+        for (let i = headerRowIdx + 1; i < matrix.length; i++) {
+            let row = matrix[i];
+            if (!row || row.length === 0 || (!row[catIdx] && !row[treatIdx] && !row[discPriceIdx])) continue;
+            
+            let currentCat = row[catIdx] ? String(row[catIdx]).trim() : "";
+            let currentTreat = row[treatIdx] ? String(row[treatIdx]).trim() : "";
+            let currentOpt = row[optIdx] ? String(row[optIdx]).trim() : "";
+            
+            if (currentCat && currentCat !== "" && currentCat !== "0" && currentCat !== "-") lastCategory = currentCat;
+            if (currentTreat && currentTreat !== "" && currentTreat !== "0" && currentTreat !== "-") lastTreatment = currentTreat;
+            
+            let priceRaw = row[discPriceIdx];
+            if (priceRaw === undefined || priceRaw === null || priceRaw === '' || priceRaw === '-') {
+                priceRaw = row[regPriceIdx];
+            }
+
+            if (priceRaw === undefined || priceRaw === null || priceRaw === '' || priceRaw === '-') continue; 
+            
+            let price = parseFloat(String(priceRaw).replace(/[^0-9.-]+/g,"")); 
+            if (isNaN(price)) continue; 
+            
+            let fullName = lastTreatment;
+            if (currentOpt && currentOpt !== '-' && currentOpt !== 'nan' && currentOpt !== '') {
+                fullName += ` [${currentOpt}]`;
+            }
+
+            if (!clinicData[lastCategory]) clinicData[lastCategory] = [];
+            clinicData[lastCategory].push({ name: fullName, price: price });
+        }
+    }
+
+    function populateCategories() {
+        const catSelect = document.getElementById('category-select');
+        catSelect.innerHTML = '';
+        
+        let defaultOpt = document.createElement('option');
+        defaultOpt.text = "-- Select Category --";
+        defaultOpt.value = "";
+        catSelect.appendChild(defaultOpt);
+
+        for (let category in clinicData) {
+            let option = document.createElement('option');
+            option.value = category;
+            option.text = category;
+            catSelect.appendChild(option);
+        }
+        loadTreatments();
+    }
+
+    function loadTreatments() {
+        const catSelect = document.getElementById('category-select');
+        const treatSelect = document.getElementById('treatment-select');
+        const selectedCat = catSelect.value;
+        
+        treatSelect.innerHTML = '';
+        
+        if (selectedCat === "") {
+            document.getElementById('manual-price').value = 0;
+            document.getElementById('manual-name').value = ""; 
+            currentBaselineName = "";
+            currentBaselinePrice = 0;
+            evaluateFieldHighlights();
+            return;
+        }
+
+        if(clinicData[selectedCat]) {
+            clinicData[selectedCat].forEach((item, index) => {
+                let option = document.createElement('option');
+                option.value = index;
+                option.text = `${item.name}`;
+                treatSelect.appendChild(option);
+            });
+        }
+        updateInputs();
+    }
+
+    function updateInputs() {
+        const catSelect = document.getElementById('category-select').value;
+        const treatIndex = document.getElementById('treatment-select').value;
+        
+        if(clinicData[catSelect] && clinicData[catSelect][treatIndex]) {
+            const selectedItem = clinicData[catSelect][treatIndex];
+            document.getElementById('manual-price').value = selectedItem.price;
+            document.getElementById('manual-name').value = selectedItem.name; 
+            
+            currentBaselineName = selectedItem.name;
+            currentBaselinePrice = selectedItem.price;
+        }
+        evaluateFieldHighlights();
+    }
+
+    function evaluateFieldHighlights() {
+        const targetNameInput = document.getElementById('manual-name');
+        const targetPriceInput = document.getElementById('manual-price');
+        const targetDiscountInput = document.getElementById('item-discount');
+
+        if (targetNameInput.value !== currentBaselineName && targetNameInput.value.trim() !== "") {
+            targetNameInput.classList.add('is-customized-input');
+        } else {
+            targetNameInput.classList.remove('is-customized-input');
+        }
+
+        if (parseFloat(targetPriceInput.value) !== currentBaselinePrice && targetPriceInput.value.trim() !== "") {
+            targetPriceInput.classList.add('is-customized-input');
+        } else {
+            targetPriceInput.classList.remove('is-customized-input');
+        }
+
+        if (parseFloat(targetDiscountInput.value) > 0 && targetDiscountInput.value.trim() !== "") {
+            targetDiscountInput.classList.add('is-customized-input');
+        } else {
+            targetDiscountInput.classList.remove('is-customized-input');
+        }
+    }
+
+    function addItem() {
+        const customName = document.getElementById('manual-name').value;
+        const customPrice = parseFloat(document.getElementById('manual-price').value);
+        const qty = parseInt(document.getElementById('treatment-qty').value);
+        const itemDiscount = parseFloat(document.getElementById('item-discount').value) || 0;
+        
+        if (isNaN(customPrice)) return alert("Please enter a valid price");
+        if (!customName.trim()) return alert("Please enter a treatment name");
+
+        quoteItems.push({ 
+            name: customName, 
+            price: customPrice, 
+            qty: qty,
+            discount: itemDiscount
+        });
+        
+        document.getElementById('item-discount').value = 0;
+        evaluateFieldHighlights();
+        renderReceipt();
+    }
+
+    function clearQuote() {
+        quoteItems = [];
+        renderReceipt();
+    }
+
+    function removeItem(index) {
+        quoteItems.splice(index, 1);
+        renderReceipt();
+    }
+
+    function setExportControlsVisible(isVisible) {
+        document.querySelectorAll('.no-export').forEach(el => {
+            el.style.display = isVisible ? '' : 'none';
+        });
+    }
+
+    function renderReceipt() {
+        const itemsContainer = document.getElementById('receipt-items');
+        itemsContainer.innerHTML = '';
+        let total = 0;
+
+        quoteItems.forEach((item, index) => {
+            let unitFinalPrice = Math.max(0, item.price - item.discount);
+            let rowTotal = unitFinalPrice * item.qty;
+            total += rowTotal;
+
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            
+            let discountHtml = item.discount > 0 ? `<div class="item-discount-note">Extra discount applied: -${krwFormatter.format(item.discount)} per unit</div>` : '';
+
+            row.innerHTML = `
+                <div class="item-details">
+                    <div class="item-name">${item.name}</div>
+                    ${discountHtml}
+                </div>
+                <div class="item-qty">x${item.qty}</div>
+                <div class="item-price">${krwFormatter.format(rowTotal)}</div>
+                <div class="item-remove no-export">
+                    <button class="btn-remove-item" onclick="removeItem(${index})" title="Remove this item">×</button>
+                </div>
+            `;
+            itemsContainer.appendChild(row);
+        });
+
+        document.getElementById('receipt-total-price').innerText = krwFormatter.format(total);
+    }
+
+    function updateName() {
+        const nameInput = document.getElementById('customer-name').value;
+        document.getElementById('display-name').innerText = nameInput.trim() !== "" ? nameInput : "Guest";
+    }
+
+    function switchTab(mode) {
+        currentMode = mode;
+        document.getElementById('tab-quote').className = mode === 'quote' ? 'tab active' : 'tab';
+        document.getElementById('tab-receipt').className = mode === 'receipt' ? 'tab active' : 'tab';
+
+        const typeDisplay = document.getElementById('display-type');
+        const discDisplay = document.getElementById('display-disclaimer');
+
+        if (mode === 'quote') {
+            typeDisplay.innerText = "Estimated Quotation";
+            discDisplay.innerText = "*Please note: Final pricing may vary based on your personalized in-clinic consultation. Online estimates are strictly for reference.";
+        } else {
+            typeDisplay.innerText = "Translated Receipt";
+            discDisplay.innerText = "*Please note: This document is an English translation provided for your convenience. The official, legally binding receipt is issued in Korean at the clinic.";
+        }
+    }
+
+    function copyText() {
+        if(quoteItems.length === 0) return alert("Add items first!");
+
+        const name = document.getElementById('display-name').innerText;
+        let textString = currentMode === 'quote' ? `✨ FORENA CLINIC - Quotation ✨\nClient: ${name}\n\n` : `✨ FORENA CLINIC - Translated Receipt ✨\nClient: ${name}\n\n`;
+        
+        let total = 0;
+
+        quoteItems.forEach(item => {
+            let unitFinalPrice = Math.max(0, item.price - item.discount);
+            let rowTotal = unitFinalPrice * item.qty;
+            total += rowTotal;
+            
+            textString += `▪ ${item.name} (x${item.qty})\n`;
+            if (item.discount > 0) {
+                textString += `  Base Price: ${krwFormatter.format(item.price)} | Extra Discount: -${krwFormatter.format(item.discount)}/ea\n`;
+            }
+            textString += `  Subtotal: ${krwFormatter.format(rowTotal)}\n`;
+        });
+
+        textString += `\nTotal Amount: ${krwFormatter.format(total)}\n\n`;
+        
+        if (currentMode === 'quote') {
+            textString += "Note: Final pricing may vary based on your personalized in-clinic consultation. Online estimates are strictly for reference.";
+        } else {
+            textString += "Note: This document is an English translation provided for your convenience. The official, legally binding receipt is issued in Korean at the clinic.";
+        }
+
+        navigator.clipboard.writeText(textString).then(() => {
+            alert("✅ Copied to clipboard! Ready to paste to the customer.");
+        });
+    }
+
+    function downloadPNG() {
+        if(quoteItems.length === 0) return alert("Add items first!");
+        const element = document.getElementById('quote-canvas');
+        setExportControlsVisible(false);
+        html2canvas(element, { scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            const name = document.getElementById('display-name').innerText.replace(/\s+/g, '-');
+            link.download = `Forena-${currentMode === 'quote' ? 'Quote' : 'Receipt'}-${name}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }).finally(() => {
+            setExportControlsVisible(true);
+        });
+    }
+
+    function downloadPDF() {
+        if(quoteItems.length === 0) return alert("Add items first!");
+        const element = document.getElementById('quote-canvas');
+        const { jsPDF } = window.jspdf;
+        
+        setExportControlsVisible(false);
+        html2canvas(element, { scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // Apply symmetric 20mm grid framing margins for standard document appearance
+            const margin = 20; 
+            const pdfWidth = 210 - (margin * 2); 
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            
+            pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth, pdfHeight);
+            const name = document.getElementById('display-name').innerText.replace(/\s+/g, '-');
+            pdf.save(`Forena-${currentMode === 'quote' ? 'Quote' : 'Receipt'}-${name}.pdf`);
+        }).finally(() => {
+            setExportControlsVisible(true);
+        });
+    }
+
+    function renderTableInspector() {
+        const tableBody = document.getElementById('inspector-rows-hook');
+        tableBody.innerHTML = '';
+        
+        for (let category in clinicData) {
+            clinicData[category].forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight:600; color:#b88295;">${category}</td>
+                    <td>${item.name}</td>
+                    <td style="font-weight:600; color:#222;">₩${item.price.toLocaleString()}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+    }
+
+    function toggleInspectorDisplay() {
+        const el = document.getElementById('inspector-table-wrapper');
+        const arrow = document.getElementById('inspector-arrow-indicator');
+        if (el.style.display === "block") {
+            el.style.display = "none";
+            arrow.innerText = "▼";
+        } else {
+            el.style.display = "block";
+            arrow.innerText = "▲";
+        }
+    }
+
+    function splitCSVLine(text) {
+        let ret = [];
+        let inQuote = false;
+        let value = '';
+        for (let ch of text) {
+            if (inQuote) {
+                if (ch === '"') inQuote = false;
+                else value += ch;
+            } else {
+                if (ch === '"') inQuote = true;
+                else if (ch === ',') {
+                    ret.push(value.trim());
+                    value = '';
+                } else value += ch;
+            }
+        }
+        ret.push(value.trim());
+        return ret;
+    }
+</script>
+
+</body>
+</html>
